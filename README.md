@@ -1,4 +1,4 @@
-# Модель рішень (клон Jev), encoder-only
+# Модель рішень, encoder-only
 
 Підхід 4 із завдання: енкодер **mmBERT-base** (архітектура ModernBERT, багатомовна, тож розуміє й українську) читає разом текст, запитання й варіанти відповідей:
 
@@ -29,16 +29,10 @@
 
 ## Запуск
 
-Потрібна GPU: на T4 одна епоха триває приблизно 22 хв.
-
 ```bash
 pip install -r requirements.txt
 bash run.sh
 ```
-
-Параметри перевизначаються змінними середовища, наприклад `BATCH=16 GRAD_ACCUM=2 bash run.sh` (при CUDA out of memory) або `EPOCHS=2 bash run.sh`. Значення за замовчуванням ті самі, що були в ноутбуці.
-
-З українською синтетикою: `USE_SYNTH=1 OPENAI_API_KEY=... bash run.sh` (для іншого провайдера додайте `OPENAI_BASE_URL`).
 
 Окремі кроки:
 
@@ -58,17 +52,8 @@ MODEL_DIR=out/model uvicorn server:app --port 8000
 curl -X POST localhost:8000/v1/systemone -H 'Content-Type: application/json' -d @example_request.json
 ```
 
-### У Colab
 
-Завантажте папку проєкту (або zip і `!unzip`), виберіть T4 GPU, далі:
-
-```
-%cd decision-model
-!pip install -q -r requirements.txt
-!bash run.sh
-```
-
-## Результати останнього запуску (T4, 3 епохи)
+## Результати останнього запуску (3 епохи)
 
 Англійський тест, 1500 прикладів, після калібрування (T = 2,33):
 
@@ -90,4 +75,3 @@ Baseline (`MoritzLaurer/ModernBERT-base-zeroshot-v2.0`) попередньо н�
 - На так/ні модель трохи поступається baseline.
 - Приклад із завдання (подвійне списання) модель відносить до `technical` (0,45), а не до `billing` (0,33): бракує доменних даних підтримки. Допомогли б синтетичні українські дані (`USE_SYNTH=1`).
 - Також можна взяти більше даних, mmBERT-large або довший контекст.
-- Найкраща епоха вибирається за val accuracy, не за NLL/ECE.
