@@ -1,7 +1,4 @@
-"""Метрики: accuracy, ECE (калібрування), NLL; підбір температури; reliability diagram.
 
-Запуск окремо:  python evaluate.py --model out/model --data data/test.jsonl
-"""
 import argparse
 import json
 from collections import defaultdict
@@ -15,7 +12,6 @@ from common import DecisionModel, collate, load_tokenizer, to_model_inputs
 
 @torch.no_grad()
 def collect_logits(model, loader, device):
-    """Логіти кожного прикладу (лише справжні варіанти), мітки й типи."""
     model.eval()
     logits, labels, types = [], [], []
     for batch in loader:
@@ -36,9 +32,7 @@ def pad_logits(logits):
         out[i, :len(x)] = x
     return out
 
-
 def fit_temperature(logits, labels):
-    """Temperature scaling: одна скалярна T, мінімізуємо NLL на валідації."""
     z = pad_logits(logits)
     log_t = torch.zeros(1, requires_grad=True)
     opt = torch.optim.LBFGS([log_t], lr=0.1, max_iter=200, line_search_fn="strong_wolfe")
@@ -54,7 +48,6 @@ def fit_temperature(logits, labels):
 
 
 def ece_score(conf, correct, n_bins=15):
-    """Expected Calibration Error: зважена різниця між впевненістю і точністю по кошиках."""
     bins = torch.linspace(0, 1, n_bins + 1)
     ece = torch.zeros(())
     for lo, hi in zip(bins[:-1], bins[1:]):
