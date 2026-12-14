@@ -1,9 +1,6 @@
 """Зведена таблиця метрик: наша модель vs zero-shot baseline, англ. тест і укр. ручний тест.
 
     python report.py --model out/model
-
-Читає out/model/metrics.json (пише train.py або recalibrate.py) і, якщо є,
-baseline_metrics.json, uk_metrics.json, baseline_uk.json (пише run.sh).
 """
 import argparse
 import json
