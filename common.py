@@ -11,7 +11,6 @@ NOUL_OPTIONS = [("yes", "yes"), ("no", "no")]
 MAX_OPTION_TOKENS = 48  
 
 def build_options(ex):
-    """Приклад -> список (ключ, текст варіанта)."""
     t = ex["type"]
     if t == "noul":
         return list(NOUL_OPTIONS)
