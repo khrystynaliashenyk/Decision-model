@@ -1,7 +1,3 @@
-"""Зведена таблиця метрик: наша модель vs zero-shot baseline, англ. тест і укр. ручний тест.
-
-    python report.py --model out/model
-"""
 import argparse
 import json
 from pathlib import Path
