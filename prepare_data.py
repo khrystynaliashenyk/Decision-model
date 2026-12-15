@@ -9,7 +9,6 @@ rnd = random.Random(0)
 
 
 def take(ds, n):
-    """Перемішує і бере n прикладів (або всі, якщо в датасеті менше)."""
     ds = ds.shuffle(seed=0)
     return ds.select(range(min(n, len(ds))))
 
@@ -58,7 +57,6 @@ DBP_KEYS = ["company", "school", "artist", "athlete", "politician", "transport",
 
 
 def subset_choice(state, gold, keys, descs, instructions):
-    """Випадкова підмножина класів (2..6), що містить правильний."""
     others = [k for k in keys if k != gold]
     chosen = [gold] + rnd.sample(others, rnd.randint(1, min(5, len(others))))
     rnd.shuffle(chosen)
