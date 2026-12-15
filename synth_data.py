@@ -1,14 +1,3 @@
-"""Синтетичні українські дані: абзаци з української Вікіпедії + запитання від LLM.
-
-Потрібен будь-який OpenAI-сумісний API:
-    export OPENAI_API_KEY=...
-    export OPENAI_BASE_URL=...   # необов'язково (OpenRouter, локальна модель тощо)
-    python synth_data.py --n 3000 --model gpt-4o-mini --out data/synth_uk.jsonl
-
-Результат у тому ж форматі, що й prepare_data.py; можна дописати до train.jsonl:
-    cat data/synth_uk.jsonl >> data/train.jsonl
-(частину краще залишити для val/test, щоб перевірити якість на українській)
-"""
 import argparse
 import json
 import random
