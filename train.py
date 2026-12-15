@@ -1,11 +1,3 @@
-"""Тренування моделі рішень.
-
-    python train.py --model jhu-clsp/mmBERT-base \
-        --train data/train.jsonl --val data/val.jsonl --test data/test.jsonl --out out/model
-
-Після тренування: підбирає температуру на val, рахує метрики на test,
-зберігає модель, metrics.json і reliability.png у --out.
-"""
 import argparse
 import json
 import math
