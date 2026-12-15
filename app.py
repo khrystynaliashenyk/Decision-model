@@ -1,9 +1,3 @@
-"""Streamlit-демо моделі рішень: живі передбачення натренованої моделі.
-
-    streamlit run app.py
-
-Ваги завантажуються з Hugging Face (REPO нижче).
-"""
 import json
 from pathlib import Path
 
@@ -23,7 +17,7 @@ def get_predictor():
     return Predictor(snapshot_download(REPO), device="cpu")
 
 
-# ---------------------------------------------------------------- стан форми
+#стан форми
 
 def questions_from_request(req):
     out = []
@@ -47,7 +41,6 @@ if "questions" not in st.session_state:
 
 
 def build_questions(rows):
-    """Рядки форми -> словник questions у форматі /v1/systemone (або ValueError)."""
     questions = {}
     for i, r in enumerate(rows, 1):
         name = r["name"].strip() or f"q{i}"
@@ -75,7 +68,7 @@ def build_questions(rows):
     return questions
 
 
-# ---------------------------------------------------------------- інтерфейс
+#інтерфейс
 
 st.title("🧭 Модель рішень")
 st.caption("Encoder-only модель на mmBERT-base: читає текст і відповідає на запитання трьох типів — "
