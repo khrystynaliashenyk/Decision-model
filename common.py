@@ -1,11 +1,4 @@
-"""Спільне ядро: формат прикладів, токенізація з розмітою варіантів, модель.
 
-Ідея (підхід 4, encoder-only):
-    [CLS] текст [SEP] запитання [SEP] <|choice|> варіант 1 <|choice|> варіант 2 ... [SEP]
-Енкодер читає все разом. Для кожного варіанта беремо середнє векторів його токенів,
-лінійна голова дає логіт, softmax по варіантах -> ймовірності.
-Так/ні (noul) = вибір із двох варіантів "yes"/"no"; score = вибір серед рівнів.
-"""
 import json
 from pathlib import Path
 
@@ -15,10 +8,7 @@ from transformers import AutoModel, AutoTokenizer
 
 OPT_TOKEN = "<|choice|>"
 NOUL_OPTIONS = [("yes", "yes"), ("no", "no")]
-MAX_OPTION_TOKENS = 48  # скільки токенів максимум на опис одного варіанта
-
-
-# ---------------------------------------------------------------- формат
+MAX_OPTION_TOKENS = 48  
 
 def build_options(ex):
     """Приклад -> список (ключ, текст варіанта)."""
@@ -39,7 +29,6 @@ def label_index(ex, options):
     return [k for k, _ in options].index(str(lab))
 
 
-# ---------------------------------------------------------------- токенізація
 
 def load_tokenizer(name_or_path):
     tok = AutoTokenizer.from_pretrained(name_or_path)
@@ -76,7 +65,7 @@ def encode(tok, state, qtype, instructions, options, max_len=512):
 def collate(items, pad_id):
     """items: список dict(ids, spans[, label, type]); None-и пропускаються."""
     items = [x for x in items if x is not None]
-    if not items:  # жоден приклад батча не вмістився в max_len
+    if not items:  
         return None
     B = len(items)
     L = max(len(x["ids"]) for x in items)
@@ -107,17 +96,15 @@ def to_model_inputs(batch, device):
     return {k: batch[k].to(device) for k in MODEL_KEYS}
 
 
-# ---------------------------------------------------------------- модель
 
 class DecisionModel(nn.Module):
     def __init__(self, name_or_path):
         super().__init__()
         self.encoder = AutoModel.from_pretrained(name_or_path)
         h = self.encoder.config.hidden_size
-        # "логістична регресія" над усередненим вектором варіанта
         self.head = nn.Sequential(nn.Dropout(0.1), nn.Linear(h, 1))
-        self.temperature = 1.0  # підбирається після тренування (temperature scaling)
-        self.max_len = 512      # зберігається разом з моделлю: однаковий при тренуванні й інференсі
+        self.temperature = 1.0  
+        self.max_len = 512      
 
     def forward(self, input_ids, attention_mask, opt_mask, opt_valid):
         H = self.encoder(input_ids=input_ids, attention_mask=attention_mask).last_hidden_state
@@ -147,7 +134,6 @@ class DecisionModel(nn.Module):
         return m.to(device).eval()
 
 
-# ---------------------------------------------------------------- інференс (формат /v1/systemone)
 
 class Predictor:
     def __init__(self, path, device=None):
@@ -181,7 +167,7 @@ class Predictor:
                 best = next(iter(ranked))
                 answers[name] = {"type": "choice", "choice": best,
                                  "probabilities": ranked, "confidence": ranked[best]}
-            else:  # score: очікуване значення рівня
+            else:  
                 score = sum(int(k) * v for k, v in p.items())
                 answers[name] = {"type": "score", "score": round(score, 2),
                                  "confidence": max(p.values()), "probabilities": p,
