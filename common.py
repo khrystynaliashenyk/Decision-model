@@ -39,7 +39,6 @@ def load_tokenizer(name_or_path):
 
 
 def encode(tok, state, qtype, instructions, options, max_len=512):
-    """Повертає (input_ids, spans), де spans[i] = (початок, кінець) токенів i-го варіанта."""
     opt_id = tok.convert_tokens_to_ids(OPT_TOKEN)
     q_ids = tok(f"[{qtype}] {instructions}", add_special_tokens=False)["input_ids"]
     opt_ids = [[opt_id] + tok(text, add_special_tokens=False)["input_ids"][:MAX_OPTION_TOKENS]
@@ -51,7 +50,7 @@ def encode(tok, state, qtype, instructions, options, max_len=512):
     budget = max_len - len(start) - 3 * len(sep) - len(q_ids) - sum(map(len, opt_ids))
     if budget < 8:
         raise ValueError("запитання і варіанти не вміщуються в max_len")
-    s_ids = tok(state, add_special_tokens=False)["input_ids"][:budget]  # обрізаємо лише текст
+    s_ids = tok(state, add_special_tokens=False)["input_ids"][:budget]  
 
     ids = start + s_ids + sep + q_ids + sep
     spans = []
@@ -62,7 +61,6 @@ def encode(tok, state, qtype, instructions, options, max_len=512):
 
 
 def collate(items, pad_id):
-    """items: список dict(ids, spans[, label, type]); None-и пропускаються."""
     items = [x for x in items if x is not None]
     if not items:  
         return None
