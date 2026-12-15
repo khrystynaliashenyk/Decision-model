@@ -1,7 +1,3 @@
-"""Ділить синтетичні українські дані: 20% у data/test_uk.jsonl, решту дописує в data/train.jsonl.
-
-    python split_synth.py data/synth_uk.jsonl
-"""
 import random
 import sys
 
