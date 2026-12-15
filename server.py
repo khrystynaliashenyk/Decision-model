@@ -1,9 +1,3 @@
-"""API у форматі /v1/systemone.
-
-    MODEL_DIR=out/model uvicorn server:app --port 8000
-
-    curl -X POST localhost:8000/v1/systemone -H 'Content-Type: application/json' -d @example_request.json
-"""
 import os
 
 from fastapi import FastAPI, HTTPException
