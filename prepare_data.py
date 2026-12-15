@@ -1,17 +1,3 @@
-"""Збирає тренувальні дані з готових датасетів HuggingFace в один формат.
-
-    python prepare_data.py --out data --per_source 20000
-
-Формат рядка jsonl:
-    {"state": "...", "type": "noul|choice|score", "instructions": "...",
-     "criteria": {...} | [...] | null, "label": "yes"/"no" | ключ варіанта | номер рівня}
-
-Джерела:
-    noul   - BoolQ; MNLI ("чи випливає з тексту, що ...")
-    choice - MNLI (3 варіанти), AG News, DBpedia-14 (випадкові підмножини класів)
-    score  - Yelp (5 або 3 рівні задоволеності)
-Інструкції та описи варіантів англійською.
-"""
 import argparse
 import json
 import random
@@ -28,7 +14,7 @@ def take(ds, n):
     return ds.select(range(min(n, len(ds))))
 
 
-# ------------------------------------------------------------------ noul
+#noul
 
 def boolq(split, n):
     ds = take(load_dataset("google/boolq", split=split), n)
@@ -57,7 +43,7 @@ def mnli(split, n):
                    "criteria": crit, "label": ["entailment", "neutral", "contradiction"][r["label"]]}
 
 
-# ------------------------------------------------------------------ choice
+#choice
 
 AG = {"world": "World news and politics",
       "sports": "Sports",
@@ -103,7 +89,7 @@ def dbpedia(split, n):
                             "What kind of entity is this article about?")
 
 
-# ------------------------------------------------------------------ score
+#score
 
 YELP5 = ["Very dissatisfied", "Somewhat dissatisfied", "Neutral", "Somewhat satisfied", "Very satisfied"]
 YELP3 = ["Dissatisfied", "Neutral / mixed", "Satisfied"]
@@ -120,7 +106,7 @@ def yelp(split, n):
                "criteria": crit, "label": label}
 
 
-# ------------------------------------------------------------------ main
+#main
 
 SOURCES = {  # назва: (функція, train split, eval split)
     "boolq": (boolq, "train", "validation"),
